@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<meta charset="UTF-8">
+	<title>Wniosek o przeniesienie numeru</title>
+	<style>
+		body {
+			font-family: Arial, sans-serif;
+			font-size: 11pt;
+			line-height: 1.4;
+			margin: 15mm;
+		}
+		.header {
+			text-align: center;
+			font-weight: bold;
+			margin-bottom: 20px;
+		}
+		.meta {
+			margin-bottom: 20px;
+		}
+		.section-title {
+			font-weight: bold;
+			margin: 18px 0 8px 0;
+		}
+		.data-table {
+			width: 100%;
+			border-collapse: collapse;
+		}
+		.data-table td {
+			border: 1px solid #000;
+			padding: 8px;
+			vertical-align: top;
+		}
+		.data-table .label {
+			width: 30%;
+			font-weight: bold;
+			background: #f5f5f5;
+		}
+		.signature-table {
+			width: 100%;
+			margin-top: 50px;
+		}
+		.signature-cell {
+			width: 50%;
+			text-align: center;
+			padding-top: 45px;
+		}
+		.signature-line {
+			border-top: 1px solid #000;
+			margin: 0 20px;
+			padding-top: 6px;
+		}
+	</style>
+</head>
+<body>
+	<div class="header">
+		WNIOSEK O PRZENIESIENIE NUMERU
+	</div>
+	<div class="meta">
+		Data dokumentu: {$smarty.now|date_format:"%d.%m.%Y"}
+	</div>
+
+	<div class="section-title">Dane abonenta</div>
+	<table class="data-table">
+		<tr>
+			<td class="label">Imię i nazwisko</td>
+			<td>{if $document.customer_name_display}{$document.customer_name_display}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Adres</td>
+			<td>{if $customerinfo.full_address}{$customerinfo.full_address}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Telefon kontaktowy</td>
+			<td>{if $customerinfo.phone_display}{$customerinfo.phone_display}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Typ klienta</td>
+			<td>{if $document.client_type_label}{$document.client_type_label}{else}-{/if}</td>
+		</tr>
+	</table>
+
+	<div class="section-title">Dane przeniesienia</div>
+	<table class="data-table">
+		<tr>
+			<td class="label">Numer do przeniesienia</td>
+			<td>{if $document.transfer_number}{$document.transfer_number}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Operator dawca</td>
+			<td>{if $document.operator_label}{$document.operator_label}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Typ przeniesienia</td>
+			<td>{if $document.transfer_type_label}{$document.transfer_type_label}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Typ operacji</td>
+			<td>{if $document.operation_type_label}{$document.operation_type_label}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Data realizacji</td>
+			<td>{if $document.fromdate}{$document.fromdate|date_format:"%d.%m.%Y"}{else}-{/if}</td>
+		</tr>
+		<tr>
+			<td class="label">Lokalizacja</td>
+			<td>{if $document.location_name}{$document.location_name}{else}-{/if}</td>
+		</tr>
+	</table>
+
+	<div class="section-title">Uwagi</div>
+	<table class="data-table">
+		<tr>
+			<td>{if $document.notes}{$document.notes|nl2br}{else}Brak uwag.{/if}</td>
+		</tr>
+	</table>
+
+	<table class="signature-table">
+		<tr>
+			<td class="signature-cell">
+				<div class="signature-line">Podpis abonenta</div>
+			</td>
+			<td class="signature-cell">
+				<div class="signature-line">Podpis operatora</div>
+			</td>
+		</tr>
+	</table>
+</body>
+</html>

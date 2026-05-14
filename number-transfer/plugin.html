@@ -1,0 +1,145 @@
+{if !$customerid}
+<p class="text-center alert bold">Wybierz klienta!</p>
+{else}
+<table class="lmsbox" cellpadding="3" width="100%">
+	<colgroup>
+		<col style="width: 1%;">
+		<col style="width: 1%;">
+		<col style="width: 98%;">
+	</colgroup>
+	<tbody>
+	<tr>
+		<td colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h2><strong>PRZENIESIENIE NUMERU</strong></h2></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr" style="width: 220px;">Imię i nazwisko:</td>
+					<td>
+						<input type="text" name="document[customer_name]" id="customer_name"
+							value="{if $document.customer_name}{$document.customer_name}{/if}"
+							placeholder="Wprowadź imię i nazwisko" style="width: 320px;">
+						<label style="margin-left: 15px;">
+							<input type="checkbox" name="document[customer_from_system]" id="customer_from_system" value="1"{if $document.customer_from_system} checked{/if}>
+							Klient z systemu
+						</label>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ klienta:</td>
+					<td>
+						<select name="document[client_type]" id="client_type" style="width: 320px;">
+							<option value="">- wybierz -</option>
+							<option value="individual"{if $document.client_type == 'individual'} selected{/if}>Klient indywidualny</option>
+							<option value="business"{if $document.client_type == 'business'} selected{/if}>Klient biznesowy</option>
+							<option value="prepaid"{if $document.client_type == 'prepaid'} selected{/if}>Prepaid</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Numer do przeniesienia:</td>
+					<td>
+						<input type="text" name="document[transfer_number]" id="transfer_number"
+							value="{if $document.transfer_number}{$document.transfer_number}{/if}"
+							placeholder="np. 501234567" style="width: 200px;">
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Operator dawca:</td>
+					<td>
+						<select name="document[operator]" id="operator" style="width: 320px;">
+							<option value="">- wybierz -</option>
+							<option value="orange"{if $document.operator == 'orange'} selected{/if}>Orange</option>
+							<option value="plus"{if $document.operator == 'plus'} selected{/if}>Plus</option>
+							<option value="tmobile"{if $document.operator == 'tmobile'} selected{/if}>T-Mobile</option>
+							<option value="play"{if $document.operator == 'play'} selected{/if}>Play</option>
+							<option value="virgin"{if $document.operator == 'virgin'} selected{/if}>Virgin Mobile</option>
+							<option value="other"{if $document.operator == 'other'} selected{/if}>Inny</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ przeniesienia:</td>
+					<td>
+						<select name="document[transfer_type]" id="transfer_type" style="width: 320px;">
+							<option value="">- wybierz -</option>
+							<option value="with_termination"{if $document.transfer_type == 'with_termination'} selected{/if}>Z wypowiedzeniem</option>
+							<option value="without_termination"{if $document.transfer_type == 'without_termination'} selected{/if}>Bez wypowiedzenia</option>
+							<option value="end_of_contract"{if $document.transfer_type == 'end_of_contract'} selected{/if}>Na koniec umowy</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Data realizacji:</td>
+					<td>
+						<input type="text" name="document[fromdate]" id="fromdate"
+							value="{if $document.fromdate}{$document.fromdate|date_format:"%Y/%m/%d"}{/if}"
+							placeholder="rrrr/mm/dd"
+							class="lms-ui-date lms-ui-date-unix hasDatepicker"
+							size="10" autocomplete="off">
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ operacji:</td>
+					<td>
+						<select name="document[operation_type]" id="operation_type" style="width: 320px;">
+							<option value="">- wybierz -</option>
+							<option value="port_in"{if $document.operation_type == 'port_in'} selected{/if}>Przeniesienie do EASYNET</option>
+							<option value="port_out"{if $document.operation_type == 'port_out'} selected{/if}>Przeniesienie z EASYNET</option>
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Lokalizacja:</td>
+					<td>
+						<select name="document[location]" id="location" style="width: 520px;">
+							<option value="">- wybierz -</option>
+							{foreach $locations as $location}
+								{if isset($location.address_id)}
+									<option value="{$location.address_id}"{if $document.location == $location.address_id} selected{/if}>{$location.location}</option>
+								{else}
+									<option value="{$location.location}"{if $document.location == $location.location} selected{/if}>{$location.location}</option>
+								{/if}
+							{/foreach}
+						</select>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Uwagi:</td>
+					<td>
+						<textarea name="document[notes]" id="notes" rows="4" style="width: 520px;">{if $document.notes}{$document.notes}{/if}</textarea>
+					</td>
+				</tr>
+			</table>
+		</td>
+	</tr>
+	</tbody>
+</table>
+
+<script type="text/javascript">
+document.addEventListener('DOMContentLoaded', function() {
+	var systemCheckbox = document.getElementById('customer_from_system');
+	var customerNameInput = document.getElementById('customer_name');
+
+	function toggleCustomerSource() {
+		if (!systemCheckbox || !customerNameInput) {
+			return;
+		}
+
+		if (systemCheckbox.checked) {
+			customerNameInput.style.backgroundColor = '#f0f8ff';
+			customerNameInput.placeholder = 'Klient z systemu (uzupełniany automatycznie)';
+		} else {
+			customerNameInput.style.backgroundColor = '';
+			customerNameInput.placeholder = 'Wprowadź imię i nazwisko';
+		}
+	}
+
+	if (systemCheckbox) {
+		systemCheckbox.addEventListener('change', toggleCustomerSource);
+	}
+	toggleCustomerSource();
+});
+</script>
+{/if}
