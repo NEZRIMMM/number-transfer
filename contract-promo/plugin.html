@@ -1,0 +1,334 @@
+
+{if !$customerid}
+<p class="text-center alert bold">Wybierz klienta!</p>
+{else}
+<TABLE class="lmsbox" cellpadding="3" width="100%">
+	<colgroup>
+		<col style="width: 1%;">
+		<col style="width: 1%;">
+		<col style="width: 98%;">
+	</colgroup>
+	<tbody>
+	{if !empty($representatives)}
+	<tr id="representatives-row" style="display: none;">
+		<TD>
+			<IMG src="img/users.gif" alt="">
+		</TD>
+		<TD class="bold nobr">
+			<label for="representatives">{trans("Representatives")}</label>
+		</TD>
+		<TD class="nobr">
+			<SELECT name="document[representatives][]" id="representatives"
+					class="" data-default-value="{trans("- none -")}" data-shorten-to-default-value="false" multiple>
+				{foreach $representatives as $representative}
+					{if empty($representative.comment)}
+						{$value = $representative.name}
+					{else}
+						{$value = sprintf("%s (%s)", $representative.name, $representative.comment)}
+					{/if}
+					<option value="{$value}"{if !empty($document.representatives) && in_array($value, $document.representatives)} selected{/if}>{$value}</option>
+				{/foreach}
+			</SELECT>
+		</TD>
+	</tr>
+	{/if}
+	<!-- Basic Contract Information Section -->
+	<TR>
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h1><strong>PODSTAWOWE INFORMACJE O UMOWIE BRUTTO</strong></h1></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Lokalizacja przyłącza:</td>
+					<td>
+						<SELECT name="document[location]" {tip text="Wybierz lokalizację przyłącza" trigger="location"}>
+							{foreach $locations as $location}
+							{if isset($location.address_id)}
+							<OPTION value="{$location.address_id}"{if $document.location == $location.address_id} selected{/if}>{$location.location}</OPTION>
+							{else}
+							<OPTION value="{$location.location}"{if $document.location == $location.location} selected{/if}>{$location.location}</OPTION>
+							{/if}
+							{/foreach}
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ Internetu:</td>
+					<td>
+						<SELECT name="document[internet_type]" id="internet_type" {tip text="Wybierz typ połączenia internetowego" trigger="internet_type"}>
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="radiowy"{if $document.internet_type == 'radiowy'} selected{/if}>Internet radiowy</OPTION>
+							<OPTION value="swiatłowodowy"{if $document.internet_type == 'swiatłowodowy'} selected{/if}>Światłowodowy</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">INSTALACJA:</td>
+					<td>
+						<INPUT type="number" name="document[fiber_installation_cost]" value="{if $document.fiber_installation_cost}{$document.fiber_installation_cost}{/if}" min="0" placeholder="Koszt instalacji" step="0.01" style="width: 100px;"> PLN
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">ABONAMENT NIEOKREŚLONY:</td>
+					<td>
+						<INPUT type="number" name="document[unlimited_subscription_cost]" value="{if $document.unlimited_subscription_cost}{$document.unlimited_subscription_cost}{/if}" min="0" placeholder="Koszt abonamentu" step="0.01" style="width: 100px;"> PLN
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Aktualizacja:</td>
+					<td><INPUT type="checkbox" name="document[aktualizacja]" id="aktualizacja" {tip text="Zaznacz jeśli jest to aktualizacja istniejącej usługi" trigger="aktualizacja"}{if $document.aktualizacja} checked{/if}></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Dzierżawa routera (12 zł/mies.):</td>
+					<td><INPUT type="checkbox" name="document[router_rental]" id="router_rental" value="1"{if $document.router_rental} checked{/if}></td>
+				</tr>
+
+				<tr id="fromdate_row" style="{if !$document.aktualizacja}display: none;{/if}">
+					<td class="bold nobr">Data początkowa:</td>
+					<td><INPUT type="text" name="document[fromdate]" id="fromdate" value="{if $document.fromdate}{$document.fromdate|date_format:"%Y/%m/%d"}{/if}" placeholder="rrrr/mm/dd" class="lms-ui-date lms-ui-date-unix hasDatepicker" size="10" autocomplete="off" data-tooltip="Wprowadź datę początkową w formacie RRRR/MM/DD (opcjonalnie)"></td>
+				</tr>
+				<tr id="todate_row" style="{if !$document.aktualizacja}display: none;{/if}">
+					<td class="bold nobr">Data końcowa:</td>
+					<td><INPUT type="text" name="document[todate]" id="todate" value="{if $document.todate}{$document.todate|date_format:"%Y/%m/%d"}{/if}" placeholder="rrrr/mm/dd" class="lms-ui-date lms-ui-date-unix hasDatepicker" size="10" autocomplete="off" data-tooltip="Wprowadź datę końcową w formacie RRRR/MM/DD (opcjonalnie)"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Okres:</td>
+					<td>
+						<SELECT name="document[contract_period]" id="contract_period" {tip text="Wybierz okres obowiązywania umowy" trigger="contract_period"}>
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="12"{if $document.contract_period == '12'} selected{/if}>12 Miesięcy</OPTION>
+							<OPTION value="24"{if $document.contract_period == '24'} selected{/if}>24 Miesiące</OPTION>
+							<OPTION value="unlimited"{if $document.contract_period == 'unlimited'} selected{/if}>Czas Nieokreślony</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Termin Oczekiwania:</td>
+					<td>
+						<SELECT name="document[waiting_period]" id="waiting_period" {tip text="Wybierz termin oczekiwania na przyłączenie do sieci" trigger="waiting_period"}>
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="7"{if $document.waiting_period == '7'} selected{/if}>7 Dni</OPTION>
+							<OPTION value="30"{if $document.waiting_period == '30'} selected{/if}>30 Dni</OPTION>
+							<OPTION value="60"{if $document.waiting_period == '60'} selected{/if}>60 Dni</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Do Kiedy:</td>
+					<td>
+						<INPUT type="text" name="document[od_kiedy]" id="od_kiedy" value="{if $document.od_kiedy}{$document.od_kiedy|date_format:"%Y/%m/%d"}{/if}" placeholder="rrrr/mm/dd" class="lms-ui-date lms-ui-date-unix hasDatepicker" size="10" autocomplete="off" data-tooltip="Wprowadź datę od kiedy obowiązuje umowa w formacie RRRR/MM/DD">
+						<button type="button" class="ui-datepicker-trigger" id="od_kiedy_calendar_btn" title="Kliknij tutaj, aby otworzyć kalendarz">
+							<i class="lms-ui-icon-calendar"></i>
+						</button>
+					</td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	<!-- Internet radiowy options -->
+	<TR id="radiowy_options">
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h1><strong>INTERNET RADIOWY</strong></h1></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Prędkość:</td>
+					<td>
+						<SELECT name="document[radiowy_speed]" id="radiowy_speed" {tip text="Wybierz prędkość internetu radiowego" trigger="radiowy_speed"}>
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="30"{if $document.radiowy_speed == '30'} selected{/if}>30 Mb/s</OPTION>
+							<OPTION value="40"{if $document.radiowy_speed == '40'} selected{/if}>40 Mb/s</OPTION>
+							<OPTION value="50"{if $document.radiowy_speed == '50'} selected{/if}>50 Mb/s</OPTION>
+						</SELECT>
+						<INPUT type="number" name="document[radiowy_speed_price]" id="radiowy_speed_price" value="{if $document.radiowy_speed_price}{$document.radiowy_speed_price}{/if}" min="0" step="0.01" placeholder="0.00" style="width: 80px;"> PLN
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">IP zewnętrzne:</td>
+					<td><INPUT type="number" name="document[radiowy_ip_external]" value="{if $document.radiowy_ip_external}{$document.radiowy_ip_external}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Telefon stacjonarny:</td>
+					<td><INPUT type="number" name="document[radiowy_phone]" value="{if $document.radiowy_phone}{$document.radiowy_phone}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">JAMBOX:</td>
+					<td>
+						<INPUT type="number" name="document[radiowy_jambox_qty]" value="{if $document.radiowy_jambox_qty}{$document.radiowy_jambox_qty}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()">
+						<SELECT name="document[radiowy_jambox_package]" id="radiowy_jambox_package" onchange="updateTotal()" {tip text="Wybierz pakiet JAMBOX" trigger="radiowy_jambox_package"}>
+							<OPTION value="">- wybierz pakiet -</OPTION>
+							<OPTION value="mini"{if $document.radiowy_jambox_package == 'mini'} selected{/if}>Mini (14.90 PLN)</OPTION>
+							<OPTION value="standard"{if $document.radiowy_jambox_package == 'standard'} selected{/if}>Standard (24.90 PLN)</OPTION>
+							<OPTION value="optima"{if $document.radiowy_jambox_package == 'optima'} selected{/if}>OPTIMA (29.90 PLN)</OPTION>
+							<OPTION value="ultra"{if $document.radiowy_jambox_package == 'ultra'} selected{/if}>Ultra (39.90 PLN)</OPTION>
+							<OPTION value="lte_optima"{if $document.radiowy_jambox_package == 'lte_optima'} selected{/if}>LTE OPTIMA (21.90 PLN)</OPTION>
+							<OPTION value="lte_ultra"{if $document.radiowy_jambox_package == 'lte_ultra'} selected{/if}>LTE ULTRA (44.90 PLN)</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">GDATA:</td>
+					<td><INPUT type="number" name="document[radiowy_gdata]" value="{if $document.radiowy_gdata}{$document.radiowy_gdata}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	<!-- Światłowodowy options -->
+	<TR id="swiatłowodowy_options">
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h1><strong>INTERNET ŚWIATŁOWODOWY</strong></h1></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Prędkość:</td>
+					<td>
+						<SELECT name="document[fiber_speed]" id="fiber_speed" {tip text="Wybierz prędkość światłowodu" trigger="fiber_speed"}>
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="300"{if $document.fiber_speed == '300'} selected{/if}>300 Mb/s</OPTION>
+							<OPTION value="600"{if $document.fiber_speed == '600'} selected{/if}>600 Mb/s</OPTION>
+							<OPTION value="1000"{if $document.fiber_speed == '1000'} selected{/if}>1000 Mb/s</OPTION>
+							<OPTION value="2500"{if $document.fiber_speed == '2500'} selected{/if}>2500 Mb/s</OPTION>
+							<OPTION value="5000"{if $document.fiber_speed == '5000'} selected{/if}>5000 Mb/s</OPTION>
+						</SELECT>
+						<INPUT type="number" name="document[fiber_speed_price]" id="fiber_speed_price" value="{if $document.fiber_speed_price}{$document.fiber_speed_price}{/if}" min="0" step="0.01" placeholder="0.00" style="width: 80px;" onchange="updateTotal()" oninput="updateTotal()"> PLN
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Telewizja:</td>
+					<td>
+						<SELECT name="document[fiber_tv_package]" id="fiber_tv_package" onchange="toggleMultiroom()" {tip text="Wybierz pakiet telewizyjny" trigger="fiber_tv_package"}>
+							<OPTION value="">- brak -</OPTION>
+							<OPTION value="luz_hd"{if $document.fiber_tv_package == 'luz_hd'} selected{/if}>Luz HD</OPTION>
+							<OPTION value="komfort_plus"{if $document.fiber_tv_package == 'komfort_plus'} selected{/if}>Komfort+</OPTION>
+							<OPTION value="prestiz_hd"{if $document.fiber_tv_package == 'prestiz_hd'} selected{/if}>Prestiż HD</OPTION>
+							<OPTION value="max_hd"{if $document.fiber_tv_package == 'max_hd'} selected{/if}>Max HD</OPTION>
+							<OPTION value="smart"{if $document.fiber_tv_package == 'smart'} selected{/if}>SMART</OPTION>
+							<OPTION value="optimum"{if $document.fiber_tv_package == 'optimum'} selected{/if}>OPTIMUM</OPTION>
+							<OPTION value="platinum"{if $document.fiber_tv_package == 'platinum'} selected{/if}>PLATINUM</OPTION>
+							<OPTION value="pakiet_na_start_plus_hd"{if $document.fiber_tv_package == 'pakiet_na_start_plus_hd'} selected{/if}>PAKIET NA START PLUS HD</OPTION>
+							<OPTION value="pakiet_podstawowy"{if $document.fiber_tv_package == 'pakiet_podstawowy'} selected{/if}>PAKIET PODSTAWOWY</OPTION>
+							<OPTION value="pakiet_korzystny"{if $document.fiber_tv_package == 'pakiet_korzystny'} selected{/if}>PAKIET KORZYSTNY</OPTION>
+							<OPTION value="pakiet_bogaty"{if $document.fiber_tv_package == 'pakiet_bogaty'} selected{/if}>PAKIET BOGATY</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Koszt Telewizji:</td>
+					<td>
+						<INPUT type="number" name="document[fiber_tv_cost]" value="{if $document.fiber_tv_cost}{$document.fiber_tv_cost}{/if}" min="0" step="0.01" placeholder="0.00" style="width: 80px;" onchange="updateTotal()" oninput="updateTotal()"> PLN
+					</td>
+				</tr>
+				<tr id="multiroom_row" style="display: none;">
+					<td class="bold nobr">Multiroom:</td>
+					<td><INPUT type="number" name="document[fiber_multiroom]" value="{if $document.fiber_multiroom}{$document.fiber_multiroom}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Dodatki Telewizyjne:</td>
+					<td>
+							<div style="max-height: 150px; overflow-y: auto; border: 1px solid #ccc; padding: 5px;">
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="nagrywarka" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('nagrywarka', $document.fiber_tv_extras)} checked{/if}> Nagrywarka <span style="color: #666;">(5.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="republika" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('republika', $document.fiber_tv_extras)} checked{/if}> Republika <span style="color: #666;">(5.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="hbo" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('hbo', $document.fiber_tv_extras)} checked{/if}> HBO <span style="color: #666;">(40.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="hbo_cinemax" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('hbo_cinemax', $document.fiber_tv_extras)} checked{/if}> HBO + CINEMAX <span style="color: #666;">(50.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="wiecej_sportu" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('wiecej_sportu', $document.fiber_tv_extras)} checked{/if}> Więcej Sportu <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="film_box" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('film_box', $document.fiber_tv_extras)} checked{/if}> FILM BOX <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="wiecej_sportu_plus" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('wiecej_sportu_plus', $document.fiber_tv_extras)} checked{/if}> Więcej Sportu Plus <span style="color: #666;">(30.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="erotyka" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('erotyka', $document.fiber_tv_extras)} checked{/if}> Erotyka <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="eleven" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('eleven', $document.fiber_tv_extras)} checked{/if}> Eleven <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="pakiet_cinemax" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('pakiet_cinemax', $document.fiber_tv_extras)} checked{/if}> Pakiet Cinemax <span style="color: #666;">(15.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="wiecej_erotyki" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('wiecej_erotyki', $document.fiber_tv_extras)} checked{/if}> Więcej Erotyki <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="eleven_sports" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('eleven_sports', $document.fiber_tv_extras)} checked{/if}> ELEVEN SPORTS <span style="color: #666;">(25.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="canal_super_sport" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('canal_super_sport', $document.fiber_tv_extras)} checked{/if}> Canal+ Super Sport <span style="color: #666;">(70.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="canal_seriale_filmy" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('canal_seriale_filmy', $document.fiber_tv_extras)} checked{/if}> Canal+ Seriale I Filmy <span style="color: #666;">(35.00 PLN/miesiąc)</span></label><br>
+								<label><INPUT type="checkbox" name="document[fiber_tv_extras][]" value="canal_prestige" onchange="updateTotal()" {if is_array($document.fiber_tv_extras) && in_array('canal_prestige', $document.fiber_tv_extras)} checked{/if}> Canal + PRESTIGE <span style="color: #666;">(69.90 PLN/miesiąc)</span></label>
+							</div>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Multiroom (15 zł):</td>
+					<td><INPUT type="number" name="document[fiber_multiroom_standalone]" value="{if $document.fiber_multiroom_standalone}{$document.fiber_multiroom_standalone}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">IP zewnętrzne:</td>
+					<td><INPUT type="number" name="document[fiber_ip_external]" value="{if $document.fiber_ip_external}{$document.fiber_ip_external}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Telefon stacjonarny:</td>
+					<td><INPUT type="number" name="document[fiber_phone]" value="{if $document.fiber_phone}{$document.fiber_phone}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">JAMBOX:</td>
+					<td>
+						<INPUT type="number" name="document[fiber_jambox_qty]" value="{if $document.fiber_jambox_qty}{$document.fiber_jambox_qty}{/if}" min="0" placeholder="Ilość" style="width: 60px;" onchange="updateTotal()" oninput="updateTotal()">
+						<SELECT name="document[fiber_jambox_package]" id="fiber_jambox_package" onchange="updateTotal()" {tip text="Wybierz pakiet JAMBOX" trigger="fiber_jambox_package"}>
+							<OPTION value="">- wybierz pakiet -</OPTION>
+							<OPTION value="mini"{if $document.fiber_jambox_package == 'mini'} selected{/if}>Mini (14.90 PLN)</OPTION>
+							<OPTION value="standard"{if $document.fiber_jambox_package == 'standard'} selected{/if}>Standard (24.90 PLN)</OPTION>
+							<OPTION value="optima"{if $document.fiber_jambox_package == 'optima'} selected{/if}>OPTIMA (29.90 PLN)</OPTION>
+							<OPTION value="ultra"{if $document.fiber_jambox_package == 'ultra'} selected{/if}>Ultra (39.90 PLN)</OPTION>
+							<OPTION value="lte_optima"{if $document.fiber_jambox_package == 'lte_optima'} selected{/if}>LTE OPTIMA (21.90 PLN)</OPTION>
+							<OPTION value="lte_ultra"{if $document.fiber_jambox_package == 'lte_ultra'} selected{/if}>LTE ULTRA (44.90 PLN)</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	<!-- Device Information Section -->
+	<TR>
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h1><strong>URZĄDZENIE KOŃCOWE</strong></h1></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Urządzenie końcowe:</td>
+					<td><INPUT type="text" name="document[device_name]" value="{if $document.device_name}{$document.device_name}{/if}" placeholder="Nazwa urządzenia" style="width: 200px;"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Wersja:</td>
+					<td><INPUT type="text" name="document[device_version]" value="{if $document.device_version}{$document.device_version}{/if}" placeholder="Wersja/model" style="width: 150px;"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Ilość:</td>
+					<td><INPUT type="number" name="document[device_quantity]" value="{if $document.device_quantity}{$document.device_quantity}{/if}" min="0" placeholder="Sztuk" style="width: 80px;"> szt.</td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	
+	<!-- Hidden inputs for template data -->
+	<TR style="display: none;">
+		<TD colspan="3">
+			<INPUT type="hidden" id="selected_services_data" name="document[selected_services_data]" value="">
+			<INPUT type="hidden" id="total_monthly_cost_data" name="document[total_monthly_cost_data]" value="0.00">
+		</TD>
+	</TR>
+	
+	<!-- Copyright Footer -->
+	<TR>
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2">
+						<center>
+							<div style="margin-top: 20px; padding: 15px; border-top: 2px solid #ddd; color: #666; font-size: 11px;">
+								<strong>© {$smarty.now|date_format:"%Y"} EASYNET.PL Sp. z o.o.</strong><br>
+								System zarządzania umowami • Developed for LMS+<br>
+								Created by <strong>Dominik Kaźmierczak</strong><br>
+								<em>Wszystkie prawa zastrzeżone</em>
+							</div>
+						</center>
+					</td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	</tbody>
+</TABLE>
+
+
+{/if}
