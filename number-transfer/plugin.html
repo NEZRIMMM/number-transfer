@@ -1,13 +1,91 @@
 {if !$customerid}
 <p class="text-center alert bold">Wybierz klienta!</p>
 {else}
-<table class="lmsbox" cellpadding="3" width="100%">
+<TABLE class="lmsbox" cellpadding="3" width="100%">
 	<colgroup>
 		<col style="width: 1%;">
 		<col style="width: 1%;">
 		<col style="width: 98%;">
 	</colgroup>
 	<tbody>
+
+	<!-- ==================== INFORMACJE OGÓLNE ==================== -->
+	<TR>
+		<TD colspan="3">
+			<table width="100%">
+				<tr>
+					<td colspan="2"><center><h1><strong>INFORMACJE OGÓLNE</strong></h1></center></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Dane klienta <span style="color:red">*</span></td>
+					<td><INPUT type="text" name="document[customer_data]" value="{if $document.customer_data}{$document.customer_data}{/if}" style="width:100%;"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Adres klienta <span style="color:red">*</span></td>
+					<td><INPUT type="text" name="document[customer_address]" value="{if $document.customer_address}{$document.customer_address}{/if}" style="width:100%;"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Nr kontaktowy</td>
+					<td>
+						<INPUT type="text" name="document[contact_number]" value="{if $document.contact_number}{$document.contact_number}{/if}" style="width:220px;">
+						<span class="bold" style="margin:0 15px;">Typ klienta <span style="color:red">*</span></span>
+						<SELECT name="document[customer_type]">
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="individual"{if $document.customer_type == 'individual'} selected{/if}>Klient indywidualny</OPTION>
+							<OPTION value="company"{if $document.customer_type == 'company'} selected{/if}>Firma</OPTION>
+						</SELECT>
+						<span class="bold" style="margin:0 15px;">PESEL <span style="color:red">*</span></span>
+						<INPUT type="text" name="document[pesel]" value="{if $document.pesel}{$document.pesel}{/if}" maxlength="11" style="width:140px;">
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Numer <span style="color:red">*</span></td>
+					<td><INPUT type="text" name="document[port_number]" value="{if $document.port_number}{$document.port_number}{/if}" style="width:100%;"></td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Operator dawca <span style="color:red">*</span></td>
+					<td>
+						<SELECT name="document[donor_operator]" style="width:280px;">
+							<OPTION value="">- wybierz operatora -</OPTION>
+							<OPTION value="orange"{if $document.donor_operator == 'orange'} selected{/if}>Orange</OPTION>
+							<OPTION value="play"{if $document.donor_operator == 'play'} selected{/if}>Play</OPTION>
+							<OPTION value="tmobile"{if $document.donor_operator == 'tmobile'} selected{/if}>T-Mobile</OPTION>
+							<OPTION value="plus"{if $document.donor_operator == 'plus'} selected{/if}>Plus</OPTION>
+						</SELECT>
+						<span class="bold" style="margin:0 15px;">Numer routing <span style="color:red">*</span></span>
+						<SELECT name="document[routing_number]">
+							<OPTION value="">- wybierz -</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ przeniesienia <span style="color:red">*</span></td>
+					<td>
+						<SELECT name="document[port_type]">
+							<OPTION value="">- wybierz -</OPTION>
+							<OPTION value="with_notice"{if $document.port_type == 'with_notice'} selected{/if}>Z zachowaniem okresu wypowiedzenia z OD (END)</OPTION>
+							<OPTION value="immediate"{if $document.port_type == 'immediate'} selected{/if}>Natychmiastowe</OPTION>
+						</SELECT>
+						<span class="bold" style="margin:0 15px;">Data instalacji <span style="color:red">*</span></span>
+						<INPUT type="text" name="document[installation_date]" value="{if $document.installation_date}{$document.installation_date}{/if}" style="width:130px;">
+					</td>
+				</tr>
+				<tr>
+					<td class="bold nobr">Typ operacji <span style="color:red">*</span></td>
+					<td>
+						<SELECT name="document[operation_type]">
+							<OPTION value="INSERT"{if $document.operation_type == 'INSERT'} selected{/if}>INSERT</OPTION>
+							<OPTION value="UPDATE"{if $document.operation_type == 'UPDATE'} selected{/if}>UPDATE</OPTION>
+							<OPTION value="DELETE"{if $document.operation_type == 'DELETE'} selected{/if}>DELETE</OPTION>
+						</SELECT>
+					</td>
+				</tr>
+			</table>
+		</TD>
+	</TR>
+	<!-- ==================== KONIEC INFORMACJE OGÓLNE ==================== -->
+
+	<!-- ==================== PRZENIESIENIE NUMERU (oryginalna sekcja) ==================== -->
 	<tr>
 		<td colspan="3">
 			<table width="100%">
@@ -17,11 +95,9 @@
 				<tr>
 					<td class="bold nobr" style="width: 220px;">Imię i nazwisko:</td>
 					<td>
-						<input type="text" name="document[customer_name]" id="customer_name"
-							value="{if $document.customer_name}{$document.customer_name}{/if}"
-							placeholder="Wprowadź imię i nazwisko" style="width: 320px;">
+						<input type="text" name="document[customer_name]" value="{if $document.customer_name}{$document.customer_name}{/if}" placeholder="Wprowadź imię i nazwisko" style="width: 320px;">
 						<label style="margin-left: 15px;">
-							<input type="checkbox" name="document[customer_from_system]" id="customer_from_system" value="1"{if $document.customer_from_system} checked{/if}>
+							<input type="checkbox" name="document[customer_from_system]" value="1"{if $document.customer_from_system} checked{/if}>
 							Klient z systemu
 						</label>
 					</td>
@@ -29,7 +105,7 @@
 				<tr>
 					<td class="bold nobr">Typ klienta:</td>
 					<td>
-						<select name="document[client_type]" id="client_type" style="width: 320px;">
+						<select name="document[client_type]" style="width: 320px;">
 							<option value="">- wybierz -</option>
 							<option value="individual"{if $document.client_type == 'individual'} selected{/if}>Klient indywidualny</option>
 							<option value="business"{if $document.client_type == 'business'} selected{/if}>Klient biznesowy</option>
@@ -40,15 +116,13 @@
 				<tr>
 					<td class="bold nobr">Numer do przeniesienia:</td>
 					<td>
-						<input type="text" name="document[transfer_number]" id="transfer_number"
-							value="{if $document.transfer_number}{$document.transfer_number}{/if}"
-							placeholder="np. 501234567" style="width: 200px;">
+						<input type="text" name="document[transfer_number]" value="{if $document.transfer_number}{$document.transfer_number}{/if}" placeholder="np. 501234567" style="width: 200px;">
 					</td>
 				</tr>
 				<tr>
 					<td class="bold nobr">Operator dawca:</td>
 					<td>
-						<select name="document[operator]" id="operator" style="width: 320px;">
+						<select name="document[operator]" style="width: 320px;">
 							<option value="">- wybierz -</option>
 							<option value="orange"{if $document.operator == 'orange'} selected{/if}>Orange</option>
 							<option value="plus"{if $document.operator == 'plus'} selected{/if}>Plus</option>
@@ -62,7 +136,7 @@
 				<tr>
 					<td class="bold nobr">Typ przeniesienia:</td>
 					<td>
-						<select name="document[transfer_type]" id="transfer_type" style="width: 320px;">
+						<select name="document[transfer_type]" style="width: 320px;">
 							<option value="">- wybierz -</option>
 							<option value="with_termination"{if $document.transfer_type == 'with_termination'} selected{/if}>Z wypowiedzeniem</option>
 							<option value="without_termination"{if $document.transfer_type == 'without_termination'} selected{/if}>Bez wypowiedzenia</option>
@@ -73,17 +147,13 @@
 				<tr>
 					<td class="bold nobr">Data realizacji:</td>
 					<td>
-						<input type="text" name="document[fromdate]" id="fromdate"
-							value="{if $document.fromdate}{$document.fromdate|date_format:"%Y/%m/%d"}{/if}"
-							placeholder="rrrr/mm/dd"
-							class="lms-ui-date lms-ui-date-unix hasDatepicker"
-							size="10" autocomplete="off">
+						<input type="text" name="document[fromdate]" value="{if $document.fromdate}{$document.fromdate|date_format:"%Y/%m/%d"}{/if}" placeholder="rrrr/mm/dd" style="width: 130px;">
 					</td>
 				</tr>
 				<tr>
 					<td class="bold nobr">Typ operacji:</td>
 					<td>
-						<select name="document[operation_type]" id="operation_type" style="width: 320px;">
+						<select name="document[operation_type]" style="width: 320px;">
 							<option value="">- wybierz -</option>
 							<option value="port_in"{if $document.operation_type == 'port_in'} selected{/if}>Przeniesienie do EASYNET</option>
 							<option value="port_out"{if $document.operation_type == 'port_out'} selected{/if}>Przeniesienie z EASYNET</option>
@@ -93,7 +163,7 @@
 				<tr>
 					<td class="bold nobr">Lokalizacja:</td>
 					<td>
-						<select name="document[location]" id="location" style="width: 520px;">
+						<select name="document[location]" style="width: 520px;">
 							<option value="">- wybierz -</option>
 							{foreach $locations as $location}
 								{if isset($location.address_id)}
@@ -108,38 +178,13 @@
 				<tr>
 					<td class="bold nobr">Uwagi:</td>
 					<td>
-						<textarea name="document[notes]" id="notes" rows="4" style="width: 520px;">{if $document.notes}{$document.notes}{/if}</textarea>
+						<textarea name="document[notes]" rows="4" style="width: 520px;">{if $document.notes}{$document.notes}{/if}</textarea>
 					</td>
 				</tr>
 			</table>
 		</td>
 	</tr>
+
 	</tbody>
-</table>
-
-<script type="text/javascript">
-document.addEventListener('DOMContentLoaded', function() {
-	var systemCheckbox = document.getElementById('customer_from_system');
-	var customerNameInput = document.getElementById('customer_name');
-
-	function toggleCustomerSource() {
-		if (!systemCheckbox || !customerNameInput) {
-			return;
-		}
-
-		if (systemCheckbox.checked) {
-			customerNameInput.style.backgroundColor = '#f0f8ff';
-			customerNameInput.placeholder = 'Klient z systemu (uzupełniany automatycznie)';
-		} else {
-			customerNameInput.style.backgroundColor = '';
-			customerNameInput.placeholder = 'Wprowadź imię i nazwisko';
-		}
-	}
-
-	if (systemCheckbox) {
-		systemCheckbox.addEventListener('change', toggleCustomerSource);
-	}
-	toggleCustomerSource();
-});
-</script>
+</TABLE>
 {/if}
